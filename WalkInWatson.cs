@@ -42,8 +42,7 @@ public class WalkInWatson : MelonMod
         XRSettings.enabled = false;
         XRSettings.LoadDeviceByName("None");
 
-        // nuke common VR camera origins
-        foreach (var origin in Object.FindObjectsOfType<MonoBehaviour>())
+        foreach (var origin in UnityEngine.Object.FindObjectsOfType<MonoBehaviour>())
         {
             if (origin.GetType().Name.Contains("XROrigin") || origin.GetType().Name.Contains("SteamVR"))
                 origin.enabled = false;
@@ -61,7 +60,7 @@ public class WalkInWatson : MelonMod
         body.transform.SetParent(desktopRig.transform);
         body.transform.localPosition = new Vector3(0, -0.9f, 0);
         body.transform.localScale = new Vector3(0.55f, 0.85f, 0.55f);
-        Object.Destroy(body.GetComponent<Collider>());
+        UnityEngine.Object.Destroy(body.GetComponent<Collider>());
 
         desktopRig.transform.position = new Vector3(0, 1.25f, 0);
         Cursor.lockState = CursorLockMode.Locked;
@@ -72,14 +71,12 @@ public class WalkInWatson : MelonMod
     {
         if (!isDesktopMode || desktopRig == null) return;
 
-        // look
         float mx = Input.GetAxis("Mouse X") * lookSpeed;
         float my = Input.GetAxis("Mouse Y") * lookSpeed;
         pitch = Mathf.Clamp(pitch - my, -89f, 89f);
         desktopRig.transform.Rotate(0, mx, 0);
         desktopCam.transform.localEulerAngles = new Vector3(pitch, 0, 0);
 
-        // move
         Vector3 move = Vector3.zero;
         if (Input.GetKey(KeyCode.W)) move += desktopRig.transform.forward;
         if (Input.GetKey(KeyCode.S)) move -= desktopRig.transform.forward;
@@ -90,11 +87,9 @@ public class WalkInWatson : MelonMod
 
         desktopRig.transform.position += move.normalized * moveSpeed * Time.deltaTime;
 
-        // simple ground
         if (Physics.Raycast(desktopRig.transform.position, Vector3.down, out var hit, 2.2f) && hit.distance > 1.15f)
             desktopRig.transform.position += Vector3.down * 12f * Time.deltaTime;
 
-        // interact
         if (Input.GetMouseButtonDown(0))
         {
             Ray ray = desktopCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
